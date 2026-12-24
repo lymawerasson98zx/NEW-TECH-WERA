@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#080e1c"/>
+  <rect x="45" y="45" width="422" height="422"
+        rx="85" fill="#102b49" stroke="#00d9ff" stroke-width="12"/>
+  <path d="M290 85 L155 275 H245 L215 425 L365 215 H270 Z"
+        fill="#00d9ff"/>
+  <text x="256" y="475" text-anchor="middle"
+        font-family="Arial" font-size="38"
+        font-weight="bold" fill="white">NTW</text>
+</svg>
