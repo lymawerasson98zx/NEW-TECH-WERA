@@ -1,0 +1,573 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080e1c">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e1c">
+<title>NEW-TECH-WERA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#080e1c;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px 10px;border-bottom:2px solid #00d4ff}
+h1,h2,h3{color:#00d4ff}
+h1{font-size:27px}
+h2{font-size:19px;margin:20px 0 15px}
+h3{font-size:17px}
+.subtitle{color:#aab8cf;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{border:1px solid #25476b;border-radius:12px;background:#14233b;color:white;padding:14px 8px;font-size:14px;cursor:pointer;min-height:48px}
+button:active{transform:scale(.98)}
+button.active{border:2px solid #00d4ff;background:#123d56}
+.icon{display:block;font-size:25px;margin-bottom:8px}
+.panel{display:none;margin-top:20px;padding:17px;background:#14233b;border:1px solid #25476b;border-radius:15px}
+.panel p{color:#d1dbea;line-height:1.6;overflow-wrap:anywhere}
+input,select,textarea{width:100%;padding:13px;margin:9px 0 15px;background:#080e1c;color:white;border:1px solid #00d4ff;border-radius:8px;font-size:14px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;margin-top:12px;color:#d1dbea}
+.primary{width:100%;background:#006b91;border:0;padding:15px;font-weight:bold}
+.secondary{width:100%;padding:13px;margin-top:10px;background:#25476b;border:0}
+.result{display:none;margin-top:18px;padding:15px;background:#080e1c;border-radius:10px;line-height:1.7;overflow-wrap:anywhere}
+.result p{white-space:pre-line}
+.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #25476b}
+.check input{width:20px;height:20px;margin:0;flex-shrink:0}
+.check label{margin:0}
+.warning{color:#ffcc66!important}
+.good{color:#62e6ae!important}
+.danger{color:#ff7777!important}
+.step{padding:10px;margin:8px 0;background:#142b43;border-left:3px solid #00d4ff;border-radius:5px}
+.info{padding:12px;background:#0b1729;border-radius:9px;margin:8px 0}
+footer{text-align:center;color:#8093ad;font-size:12px;margin-top:30px;padding:15px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}body{max-width:1100px;margin:auto}}
+@media print{
+ body{background:white;color:black}
+ header,h2,h3{color:#111}
+ .no-print,button{display:none!important}
+ .panel{display:block!important;background:white;color:black;border:1px solid #777}
+ .panel p,.panel label{color:black}
+ .result{display:block!important;background:white;color:black;border:1px solid #aaa}
+ .step{background:#eee;color:black}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>NEW-TECH-WERA</h1>
+<p class="subtitle">Professional Device Maintenance</p>
+<p class="subtitle">Diagnostic • Maintenance • Assistance technique</p>
+</header>
+
+<h2>📱 Appareils</h2>
+<div class="grid" id="devices"></div>
+
+<section id="modelSection" class="panel">
+<h2 id="modelTitle">Modèles disponibles</h2>
+<div class="grid" id="models"></div>
+</section>
+
+<h2>🛠️ Outils de maintenance</h2>
+<div class="grid" id="tools"></div>
+
+<section id="panel" class="panel">
+<h3 id="panelTitle"></h3>
+<p id="panelText"></p>
+<button class="secondary no-print" id="closePanel">FERMER</button>
+</section>
+
+<section id="diagnostic" class="panel">
+<h2>🔍 CENTRE DE DIAGNOSTIC AVANCÉ</h2>
+<p id="diagAppareil"></p>
+
+<label>Famille de panne</label>
+<select id="diagProbleme">
+<option value="">Choisir une panne</option>
+<option value="alimentation">Alimentation / démarrage</option>
+<option value="ecran">Écran / affichage / tactile</option>
+<option value="batterie">Batterie / autonomie</option>
+<option value="charge">Charge / connecteur</option>
+<option value="reseau">Réseau / Wi-Fi / connexion</option>
+<option value="audio">Son / microphone</option>
+<option value="stockage">Stockage / mémoire</option>
+<option value="systeme">Logiciel / système / lenteur</option>
+<option value="chauffe">Surchauffe / ventilation</option>
+<option value="image">Image / HDMI / affichage externe</option>
+<option value="manette">Manette / contrôleur</option>
+<option value="autre">Autre panne</option>
+</select>
+
+<label>Description des symptômes</label>
+<textarea id="diagDescription" placeholder="Décris les symptômes observés..."></textarea>
+
+<label>Signes particuliers ou risques observés</label>
+<select id="diagRisque">
+<option value="aucun">Aucun signe particulier observé</option>
+<option value="eau">Appareil exposé à l'eau ou à l'humidité</option>
+<option value="gonflee">Batterie gonflée ou déformée</option>
+<option value="odeur">Odeur de brûlé ou fumée</option>
+<option value="chaleur">Chauffe anormale</option>
+<option value="choc">Choc important ou boîtier déformé</option>
+</select>
+
+<button class="primary" id="lancerDiagnostic">LANCER LE DIAGNOSTIC</button>
+<button class="secondary" id="printDiagnostic">IMPRIMER LE DIAGNOSTIC</button>
+<div id="diagResultat" class="result"></div>
+<button class="secondary no-print" data-close="diagnostic">FERMER</button>
+</section>
+
+<section id="demarrageAndroid" class="panel">
+<h2>🔧 DIAGNOSTIC DÉMARRAGE ANDROID</h2>
+<p id="demarrageDevice"></p>
+<label>Choisir le problème rencontré</label>
+<select id="problemeDemarrage">
+<option value="">Choisir un problème</option>
+<option value="lent">Démarrage lent</option>
+<option value="bloque">Bloqué sur le logo</option>
+<option value="redemarre">Redémarrage en boucle</option>
+<option value="noir">Écran noir</option>
+<option value="eteint">Extinction automatique</option>
+<option value="application">Blocage après ouverture</option>
+</select>
+<button class="primary" id="lancerDemarrage">LANCER LE DIAGNOSTIC</button>
+<div id="resultatDemarrage" class="result"></div>
+<button class="secondary no-print" data-close="demarrageAndroid">FERMER</button>
+</section>
+
+<section id="repair" class="panel">
+<h2>🔧 FICHE TECHNIQUE DE RÉPARATION</h2>
+<p id="repairDevice"></p>
+
+<label>Panne constatée</label>
+<select id="repairProblem">
+<option value="">Sélectionner une panne</option>
+<option>Panne d'alimentation</option>
+<option>Écran ou affichage défectueux</option>
+<option>Batterie défectueuse</option>
+<option>Connecteur de charge</option>
+<option>Problème de réseau</option>
+<option>Problème audio</option>
+<option>Problème logiciel</option>
+<option>Problème de stockage</option>
+<option>Surchauffe</option>
+<option>Autre panne</option>
+</select>
+
+<label>Composant à contrôler</label>
+<select id="repairPart">
+<option value="">Sélectionner un composant</option>
+<option>Batterie</option>
+<option>Écran</option>
+<option>Connecteur de charge</option>
+<option>Carte mère</option>
+<option>Haut-parleur</option>
+<option>Microphone</option>
+<option>Caméra</option>
+<option>Disque ou mémoire</option>
+<option>Ventilateur</option>
+<option>Port HDMI</option>
+<option>Manette</option>
+<option>Autre composant</option>
+<option>Aucun remplacement prévu</option>
+</select>
+
+<label>Observations techniques</label>
+<textarea id="repairDescription" placeholder="Contrôles effectués et anomalies constatées..."></textarea>
+
+<h3>Contrôles techniques</h3>
+<div class="check"><input type="checkbox" id="step1"><label for="step1">Inspection visuelle</label></div>
+<div class="check"><input type="checkbox" id="step2"><label for="step2">Contrôle de l'alimentation</label></div>
+<div class="check"><input type="checkbox" id="step3"><label for="step3">Contrôle des composants</label></div>
+<div class="check"><input type="checkbox" id="step4"><label for="step4">Sauvegarde des données si nécessaire et autorisée</label></div>
+<div class="check"><input type="checkbox" id="step5"><label for="step5">Réparation autorisée</label></div>
+<div class="check"><input type="checkbox" id="step6"><label for="step6">Test après réparation</label></div>
+
+<label>État technique</label>
+<select id="repairStatus">
+<option>Diagnostic en attente</option>
+<option>Réparation en cours</option>
+<option>Réparation terminée</option>
+<option>Appareil non réparable</option>
+</select>
+
+<label>Résultat du contrôle final</label>
+<textarea id="repairFinal" placeholder="Résultat des tests effectués..."></textarea>
+
+<button class="primary" id="saveRepair">GÉNÉRER LA FICHE TECHNIQUE</button>
+<button class="secondary" id="printRepair">IMPRIMER LA FICHE</button>
+<div id="repairResult" class="result"></div>
+<button class="secondary no-print" data-close="repair">FERMER</button>
+</section>
+
+<section id="androidPanel" class="panel">
+<h2>🤖 ANDROID PROFESSIONNEL</h2>
+<p id="androidDevice"></p>
+<h3>📱 Informations du téléphone</h3>
+<div id="phoneInfo" class="result" style="display:block"></div>
+<h3>🔋 Batterie et charge</h3>
+<div id="batteryInfo" class="result" style="display:block"></div>
+<h3>💾 Stockage accessible au navigateur</h3>
+<div id="storageInfo" class="result" style="display:block"></div>
+<h3>🌐 Réseau</h3>
+<div id="networkInfo" class="result" style="display:block"></div>
+<h3>⚡ Performances</h3>
+<div id="performanceInfo" class="result" style="display:block"></div>
+
+<h3>🔧 Contrôles techniques manuels</h3>
+<div class="check"><input type="checkbox" id="androidCheck1"><label for="androidCheck1">Écran et tactile contrôlés</label></div>
+<div class="check"><input type="checkbox" id="androidCheck2"><label for="androidCheck2">Boutons physiques contrôlés</label></div>
+<div class="check"><input type="checkbox" id="androidCheck3"><label for="androidCheck3">Connecteur de charge contrôlé</label></div>
+<div class="check"><input type="checkbox" id="androidCheck4"><label for="androidCheck4">Caméras contrôlées</label></div>
+<div class="check"><input type="checkbox" id="androidCheck5"><label for="androidCheck5">Haut-parleurs et microphone contrôlés</label></div>
+<div class="check"><input type="checkbox" id="androidCheck6"><label for="androidCheck6">Wi-Fi et Bluetooth contrôlés</label></div>
+<div class="check"><input type="checkbox" id="androidCheck7"><label for="androidCheck7">Vibrations et capteurs contrôlés</label></div>
+<div class="check"><input type="checkbox" id="androidCheck8"><label for="androidCheck8">Température et état extérieur vérifiés</label></div>
+
+<button class="primary" id="refreshAndroid">ACTUALISER LES INFORMATIONS</button>
+<button class="primary" id="androidManual">GÉNÉRER LE RAPPORT TECHNIQUE</button>
+<button class="secondary" id="printAndroid">IMPRIMER LE RAPPORT</button>
+<div id="androidReport" class="result"></div>
+<button class="secondary no-print" data-close="androidPanel">FERMER</button>
+<p class="warning">Limitation : ce module ne réalise pas de test électrique ou matériel automatique et ne mesure pas la santé réelle de la batterie.</p>
+</section>
+
+<footer>NEW-TECH-WERA © 2026 — Professional Device Maintenance</footer>
+
+<script>
+"use strict";
+
+var appareil="",modele="",appareilComplet="";
+
+var appareils=[
+["🤖","Android"],["🍎","iPhone / iPad"],["💻","Ordinateur"],
+["🎮","PlayStation"],["🎮","Xbox"],["🕹️","Nintendo"],
+["📺","Smart TV"],["⌚","Montres connectées"],
+["📱","Tablettes"],["🔌","Autres appareils"]
+];
+
+var modeles={
+"PlayStation":[["🎮","PlayStation 3"],["🎮","PlayStation 4"],["🎮","PlayStation 5"]],
+"Xbox":[["🎮","Xbox 360"],["🎮","Xbox One"],["🎮","Xbox One S"],["🎮","Xbox One X"],["🎮","Xbox Series S"],["🎮","Xbox Series X"]],
+"Nintendo":[["🕹️","Nintendo Switch"],["🕹️","Nintendo Switch OLED"],["🕹️","Nintendo Switch Lite"],["🕹️","Nintendo Wii"],["🕹️","Nintendo Wii U"],["🕹️","Nintendo 3DS"]],
+"Smart TV":[["📺","Samsung"],["📺","LG"],["📺","Sony"],["📺","TCL"],["📺","Hisense"],["📺","Philips"],["📺","Panasonic"],["📺","Toshiba"]],
+"Montres connectées":[["⌚","Apple Watch"],["⌚","Samsung Galaxy Watch"],["⌚","Huawei Watch"],["⌚","Xiaomi Watch"],["⌚","Amazfit"],["⌚","Garmin"]],
+"Tablettes":[["📱","Samsung Galaxy Tab"],["📱","Apple iPad"],["📱","Huawei MatePad"],["📱","Lenovo Tab"],["📱","Xiaomi Pad"],["📱","Amazon Fire Tablet"]],
+"Android":[["📱","Samsung Galaxy"],["📱","Tecno"],["📱","Infinix"],["📱","Xiaomi"],["📱","Redmi"],["📱","Oppo"],["📱","Vivo"],["📱","Google Pixel"],["📱","Motorola"],["📱","Nokia"],["📱","Huawei"],["📱","Realme"]],
+"iPhone / iPad":[["🍎","iPhone 8"],["🍎","iPhone X"],["🍎","iPhone 11"],["🍎","iPhone 12"],["🍎","iPhone 13"],["🍎","iPhone 14"],["🍎","iPhone 15"],["🍎","iPhone 16"],["🍎","iPhone 17"],["📱","iPad"],["📱","iPad Air"],["📱","iPad Pro"],["📱","iPad mini"]],
+"Ordinateur":[["💻","HP"],["💻","Dell"],["💻","Lenovo"],["💻","Acer"],["💻","Asus"],["💻","Toshiba"],["💻","Apple MacBook"],["💻","Microsoft Surface"],["💻","MSI"],["💻","Samsung"]]
+};
+
+var outils=[
+["🔐","Code oublié","Procédures officielles de récupération d'accès."],
+["🔓","Déverrouillage","Assistance au déverrouillage autorisé par le propriétaire."],
+["🔑","Décodage","Vérification de compatibilité et configuration réseau légale."],
+["📲","Flashage","Réinstallation du logiciel officiel compatible avec le modèle."],
+["🔄","Réinitialisation","Réinitialisation officielle. Sauvegarde préalable recommandée."],
+["♻️","Restauration","Restauration du système avec les outils officiels."],
+["⚡","Booster","Analyse des performances et optimisation logicielle."],
+["🔍","Diagnostic","Centre de diagnostic technique avancé."],
+["🔧","Réparation professionnelle","Création d'une fiche technique de réparation."],
+["🤖","Android professionnel","Informations et contrôles techniques Android."],
+["🔧","Diagnostic démarrage Android","Analyse des problèmes de démarrage Android."],
+["☁️","Compte iCloud oublié","Récupération officielle du compte Apple."],
+["🍎","Compte iTunes oublié","Récupération officielle du compte Apple."]
+];
+
+var analyses={
+alimentation:{titre:"Alimentation et démarrage",causes:"Chargeur, câble, batterie, connecteur, alimentation interne ou carte mère.",controle:["Inspecter l'état extérieur et les connecteurs.","Tester une prise électrique fonctionnelle.","Utiliser un adaptateur compatible et en bon état.","Observer les voyants, vibrations ou sons au démarrage.","Faire contrôler le circuit d'alimentation avec un équipement adapté."],solution:"Isoler la source de panne avant tout remplacement. Ne pas alimenter un appareil endommagé ou humide."},
+ecran:{titre:"Écran, affichage et tactile",causes:"Écran, nappe, connecteur, rétroéclairage, pilote ou circuit graphique.",controle:["Inspecter l'écran et rechercher les fissures.","Vérifier si l'appareil émet des sons ou vibrations.","Tester un écran externe si cela est possible.","Contrôler les nappes et connecteurs par un technicien.","Comparer avec un composant compatible si disponible."],solution:"Déterminer si le défaut vient de l'écran, de la connexion, du pilote ou du circuit graphique."},
+batterie:{titre:"Batterie et autonomie",causes:"Batterie usée, circuit de charge, consommation logicielle ou température anormale.",controle:["Examiner l'état extérieur de la batterie sans la presser.","Vérifier l'autonomie et les variations de charge.","Contrôler le chargeur et le câble.","Examiner la température de l'appareil.","Faire tester la batterie avec un équipement adapté."],solution:"Une batterie gonflée ou endommagée doit être mise hors service et prise en charge par un technicien."},
+charge:{titre:"Charge et connecteur",causes:"Câble, adaptateur, connecteur, batterie ou circuit de charge.",controle:["Tester une prise électrique fonctionnelle.","Essayer un chargeur compatible.","Inspecter visuellement le port de charge.","Vérifier la détection du chargeur.","Faire contrôler le circuit si nécessaire."],solution:"Ne pas introduire d'objet métallique dans le connecteur."},
+reseau:{titre:"Réseau et connexion",causes:"Configuration, carte SIM, antenne, routeur, pilote ou module réseau.",controle:["Vérifier le mode avion et les paramètres réseau.","Redémarrer l'appareil ou le routeur.","Tester une autre connexion.","Vérifier les pilotes réseau sur ordinateur.","Contrôler le module ou l'antenne."],solution:"Distinguer une panne de configuration d'une panne matérielle."},
+audio:{titre:"Son et microphone",causes:"Réglages, haut-parleur, microphone, connecteur, pilote ou circuit audio.",controle:["Vérifier le volume et les réglages audio.","Tester un accessoire audio compatible.","Vérifier les autorisations du microphone.","Examiner les haut-parleurs.","Contrôler le pilote ou le circuit audio."],solution:"Identifier si le défaut touche l'entrée audio, la sortie audio ou le logiciel."},
+stockage:{titre:"Stockage et mémoire",causes:"Mémoire saturée, disque défaillant, carte mémoire ou système de fichiers endommagé.",controle:["Vérifier l'espace disponible.","Contrôler si le support est reconnu.","Rechercher les erreurs système.","Vérifier l'état du disque avec un outil adapté.","Sauvegarder les données accessibles."],solution:"Ne pas formater ni réinitialiser avant d'avoir vérifié les possibilités de sauvegarde."},
+systeme:{titre:"Logiciel et système",causes:"Application défaillante, pilote, mise à jour, fichiers système ou stockage insuffisant.",controle:["Examiner les messages d'erreur.","Vérifier les mises à jour officielles.","Contrôler le stockage disponible.","Identifier les applications récemment installées.","Utiliser les outils de réparation officiels."],solution:"Privilégier les corrections non destructives et sauvegarder les données avant restauration."},
+chauffe:{titre:"Surchauffe et ventilation",causes:"Ventilation obstruée, ventilateur, refroidissement, batterie ou circuit de puissance.",controle:["Vérifier les ouvertures de ventilation.","Observer le fonctionnement du ventilateur.","Examiner la présence de poussière sans démonter sous tension.","Contrôler la température avec un outil compatible.","Faire examiner le système de refroidissement."],solution:"Éteindre l'appareil s'il chauffe anormalement et le laisser refroidir."},
+image:{titre:"Image, HDMI et sortie vidéo",causes:"Câble HDMI, écran, port vidéo, paramètres ou circuit graphique.",controle:["Tester un autre câble compatible.","Tester un autre écran si possible.","Vérifier la source d'entrée vidéo.","Inspecter visuellement le port HDMI.","Contrôler la sortie vidéo."],solution:"Isoler le câble, l'écran et la sortie vidéo avant de conclure à une panne de carte mère."},
+manette:{titre:"Manette et contrôleur",causes:"Batterie, câble, boutons, joystick, connectivité ou circuit électronique.",controle:["Tester la charge ou les piles.","Essayer un câble compatible.","Vérifier l'appairage.","Tester les boutons et joysticks.","Examiner les traces de choc ou de liquide."],solution:"Identifier si le problème est mécanique, électrique ou logiciel."},
+autre:{titre:"Diagnostic général",causes:"Les symptômes ne permettent pas encore de déterminer la cause.",controle:["Recueillir les symptômes précis.","Examiner l'état extérieur.","Vérifier l'alimentation et les connexions.","Consulter les messages d'erreur.","Effectuer des tests adaptés au modèle."],solution:"Compléter les observations avant de remplacer une pièce."}
+};
+
+function element(id){return document.getElementById(id)}
+function creerBouton(icone,nom){
+var b=document.createElement("button");
+var s=document.createElement("span");
+s.className="icon";s.textContent=icone;
+b.appendChild(s);b.appendChild(document.createTextNode(nom));
+return b;
+}
+function cacherPanneaux(){
+["panel","diagnostic","repair","androidPanel","demarrageAndroid"].forEach(function(id){element(id).style.display="none"});
+}
+function selectionValide(){
+if(!appareil){alert("Choisis d'abord une catégorie d'appareil.");return false}
+if(modeles[appareil]&&!modele){alert("Choisis d'abord le modèle de ton appareil.");return false}
+return true;
+}
+function ouvrirPanneau(id){
+cacherPanneaux();
+element(id).style.display="block";
+element(id).scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+appareils.forEach(function(item){
+var b=creerBouton(item[0],item[1]);
+b.onclick=function(){
+appareil=item[1];modele="";appareilComplet=appareil;
+cacherPanneaux();element("modelSection").style.display="none";
+document.querySelectorAll("#devices button").forEach(function(x){x.classList.remove("active")});
+b.classList.add("active");
+element("models").innerHTML="";
+if(modeles[appareil]){
+element("modelSection").style.display="block";
+element("modelTitle").textContent="Choisis ton modèle : "+appareil;
+modeles[appareil].forEach(function(m){
+var mb=creerBouton(m[0],m[1]);
+mb.onclick=function(){
+modele=m[1];appareilComplet=appareil+" - "+modele;
+document.querySelectorAll("#models button").forEach(function(x){x.classList.remove("active")});
+mb.classList.add("active");
+element("panelTitle").textContent=m[0]+" "+modele;
+element("panelText").textContent="Appareil sélectionné : "+appareilComplet+". Choisis un outil de maintenance.";
+ouvrirPanneau("panel");
+};
+element("models").appendChild(mb);
+});
+}else{
+element("panelTitle").textContent=item[0]+" "+appareil;
+element("panelText").textContent="Appareil sélectionné. Choisis un outil.";
+ouvrirPanneau("panel");
+}
+};
+element("devices").appendChild(b);
+});
+
+function ouvrirDiagnostic(){
+if(!selectionValide())return;
+element("diagAppareil").textContent="Appareil sélectionné : "+appareilComplet;
+element("diagResultat").style.display="none";
+ouvrirPanneau("diagnostic");
+}
+
+function conseilAppareil(){
+if(appareil==="Ordinateur")return "ORDINATEUR : examiner les câbles, composants, pilotes, journaux système et ventilation.";
+if(["PlayStation","Xbox","Nintendo"].includes(appareil))return "CONSOLE : contrôler alimentation, ventilation, HDMI, accessoires et logiciels officiels.";
+if(appareil==="Smart TV")return "TÉLÉVISEUR : contrôler prise, télécommande, source vidéo, HDMI, rétroéclairage et logiciel.";
+if(appareil==="Montres connectées")return "MONTRE : contrôler charge, bracelet, boutons, écran, capteurs et synchronisation.";
+if(appareil==="Android"||appareil==="iPhone / iPad"||appareil==="Tablettes")return "APPAREIL MOBILE : contrôler écran, batterie, connecteurs, réseau, logiciel et capteurs.";
+return "APPAREIL : adapter les contrôles au modèle et à sa documentation technique.";
+}
+
+element("lancerDiagnostic").onclick=function(){
+var p=element("diagProbleme").value;
+var description=element("diagDescription").value.trim();
+var risque=element("diagRisque").value;
+var result=element("diagResultat");
+result.innerHTML="";
+if(!p){alert("Choisis la famille de panne.");return}
+var a=analyses[p];
+
+function paragraphe(t,classe){
+var x=document.createElement("p");x.textContent=t;if(classe)x.className=classe;result.appendChild(x);
+}
+function titre(t){
+var x=document.createElement("h3");x.textContent=t;result.appendChild(x);
+}
+titre("RAPPORT DE DIAGNOSTIC TECHNIQUE");
+paragraphe("Date : "+new Date().toLocaleString("fr-FR"));
+paragraphe("Appareil : "+appareilComplet);
+titre(a.titre);
+paragraphe("CAUSES POSSIBLES : "+a.causes);
+titre("PROCÉDURE DE CONTRÔLE");
+a.controle.forEach(function(e,i){
+var d=document.createElement("div");d.className="step";d.textContent=(i+1)+". "+e;result.appendChild(d);
+});
+titre("CONTRÔLES ADAPTÉS À L'APPAREIL");
+paragraphe(conseilAppareil());
+titre("RECOMMANDATION");
+paragraphe(a.solution);
+
+if(risque!=="aucun"){
+titre("⚠️ ALERTE DE SÉCURITÉ");
+var alertes={
+eau:"Exposition à l'humidité : ne pas charger ni rallumer avant inspection et séchage approprié.",
+gonflee:"Batterie gonflée : cesser immédiatement l'utilisation. Ne pas presser, percer ou charger l'appareil.",
+odeur:"Odeur de brûlé ou fumée : couper l'alimentation si cela peut être fait sans danger. Ne pas remettre sous tension.",
+chaleur:"Chauffe anormale : arrêter l'appareil et le laisser refroidir dans un endroit sûr.",
+choc:"Choc important : vérifier les dommages structurels et électriques avant toute remise sous tension."
+};
+paragraphe(alertes[risque],"danger");
+}
+paragraphe("SYMPTÔMES DÉCRITS : "+(description||"Aucune description supplémentaire."));
+paragraphe("Ce rapport constitue une aide au diagnostic. Il ne remplace pas les mesures et essais réalisés avec des instruments adaptés.","warning");
+result.style.display="block";
+result.scrollIntoView({behavior:"smooth"});
+};
+
+element("printDiagnostic").onclick=function(){
+if(element("diagResultat").style.display!=="block"){alert("Lance d'abord le diagnostic.");return}
+window.print();
+};
+
+var diagnosticsDemarrage={
+lent:{titre:"Démarrage lent",cause:"Applications nombreuses, stockage saturé ou système ralenti.",solution:"Vérifier l'espace disponible, examiner les applications récemment installées et redémarrer normalement."},
+bloque:{titre:"Téléphone bloqué sur le logo",cause:"Mise à jour incomplète, fichiers système endommagés ou problème logiciel.",solution:"Essayer un redémarrage forcé adapté au modèle. Si le problème persiste, envisager une restauration officielle après sauvegarde."},
+redemarre:{titre:"Redémarrage en boucle",cause:"Problème logiciel, batterie défectueuse ou bouton d'alimentation coincé.",solution:"Vérifier le bouton d'alimentation, l'état de la batterie et les signes de surchauffe."},
+noir:{titre:"Écran noir",cause:"Batterie déchargée, écran défectueux ou problème de démarrage.",solution:"Vérifier les signes de fonctionnement et faire contrôler l'écran."},
+eteint:{titre:"Extinction automatique",cause:"Surchauffe, batterie usée ou anomalie logicielle.",solution:"Laisser refroidir l'appareil, vérifier la batterie et examiner les mises à jour."},
+application:{titre:"Android bloque après ouverture",cause:"Application incompatible, mémoire saturée ou système instable.",solution:"Essayer le mode sécurisé si disponible et examiner les applications récemment installées."}
+};
+
+element("lancerDemarrage").onclick=function(){
+var p=element("problemeDemarrage").value;
+var r=element("resultatDemarrage");r.innerHTML="";
+if(!p){alert("Sélectionne un problème.");return}
+var d=diagnosticsDemarrage[p];
+var h=document.createElement("h3");h.textContent=d.titre;r.appendChild(h);
+var x=document.createElement("p");x.textContent="Appareil : "+appareilComplet;r.appendChild(x);
+x=document.createElement("p");x.textContent="CAUSE POSSIBLE : "+d.cause;r.appendChild(x);
+x=document.createElement("p");x.textContent="RECOMMANDATION : "+d.solution;r.appendChild(x);
+x=document.createElement("p");x.className="warning";x.textContent="Ne pas effectuer de réinitialisation avant d'avoir vérifié la sauvegarde des données.";r.appendChild(x);
+r.style.display="block";
+};
+
+function ajouterInfo(id,titre,valeur){
+var p=document.createElement("p");
+var s=document.createElement("strong");s.textContent=titre+" : ";
+p.appendChild(s);p.appendChild(document.createTextNode(String(valeur)));
+element(id).appendChild(p);
+}
+
+async function chargerAndroid(){
+["phoneInfo","batteryInfo","storageInfo","networkInfo","performanceInfo"].forEach(function(id){element(id).innerHTML=""});
+ajouterInfo("phoneInfo","Navigateur",navigator.userAgent);
+ajouterInfo("phoneInfo","Langue",navigator.language||"Indisponible");
+ajouterInfo("phoneInfo","Écran",screen.width+" × "+screen.height+" pixels CSS");
+ajouterInfo("phoneInfo","Densité",window.devicePixelRatio||"Indisponible");
+
+if(navigator.getBattery){
+try{
+var b=await navigator.getBattery();
+ajouterInfo("batteryInfo","Niveau communiqué",Math.round(b.level*100)+" %");
+ajouterInfo("batteryInfo","En charge",b.charging?"Oui":"Non");
+}catch(e){ajouterInfo("batteryInfo","État","Information non accessible")}
+}else{ajouterInfo("batteryInfo","État","API batterie non disponible")}
+
+if(navigator.storage&&navigator.storage.estimate){
+try{
+var s=await navigator.storage.estimate();
+ajouterInfo("storageInfo","Utilisation du stockage navigateur",((s.usage||0)/1048576).toFixed(2)+" Mo");
+ajouterInfo("storageInfo","Quota estimé navigateur",((s.quota||0)/1048576).toFixed(2)+" Mo");
+}catch(e){ajouterInfo("storageInfo","État","Information indisponible")}
+}else{ajouterInfo("storageInfo","État","Information non disponible")}
+
+ajouterInfo("networkInfo","Connexion navigateur",navigator.onLine?"Connecté":"Hors ligne");
+if(navigator.connection){
+ajouterInfo("networkInfo","Type de connexion",navigator.connection.effectiveType||"Non communiqué");
+}else{ajouterInfo("networkInfo","Type de connexion","Non communiqué")}
+ajouterInfo("performanceInfo","Processeurs logiques",navigator.hardwareConcurrency||"Non communiqué");
+ajouterInfo("performanceInfo","Mémoire approximative",navigator.deviceMemory?navigator.deviceMemory+" Go":"Non communiquée");
+}
+
+function ouvrirAndroid(){
+if(!selectionValide())return;
+if(appareil!=="Android"&&appareil!=="Tablettes"){
+alert("Ce module est réservé aux appareils Android et tablettes compatibles.");return;
+}
+element("androidDevice").textContent="Appareil sélectionné : "+appareilComplet;
+element("androidReport").style.display="none";
+ouvrirPanneau("androidPanel");
+chargerAndroid();
+}
+element("refreshAndroid").onclick=chargerAndroid;
+
+element("androidManual").onclick=function(){
+var r=element("androidReport");r.innerHTML="";
+var h=document.createElement("h3");h.textContent="RAPPORT TECHNIQUE ANDROID";r.appendChild(h);
+ajouterInfo("androidReport","Appareil",appareilComplet);
+ajouterInfo("androidReport","Date",new Date().toLocaleString("fr-FR"));
+var total=0;
+for(var i=1;i<=8;i++){
+var ok=element("androidCheck"+i).checked;if(ok)total++;
+ajouterInfo("androidReport","Contrôle "+i,ok?"Effectué":"Non effectué");
+}
+ajouterInfo("androidReport","Total des contrôles",total+" sur 8");
+var p=document.createElement("p");p.className="warning";p.textContent="Rapport basé sur les contrôles manuels. Il ne constitue pas une certification matérielle.";r.appendChild(p);
+r.style.display="block";
+};
+element("printAndroid").onclick=function(){
+if(element("androidReport").style.display!=="block"){alert("Génère d'abord le rapport.");return}
+window.print();
+};
+
+function ouvrirReparation(){
+if(!selectionValide())return;
+element("repairDevice").textContent="Appareil sélectionné : "+appareilComplet;
+element("repairResult").style.display="none";
+ouvrirPanneau("repair");
+}
+
+element("saveRepair").onclick=function(){
+if(!selectionValide())return;
+var panne=element("repairProblem").value;
+var piece=element("repairPart").value;
+if(!panne||!piece){alert("Sélectionne la panne et le composant.");return}
+var r=element("repairResult");r.innerHTML="";
+function ligne(t,v){var p=document.createElement("p");var s=document.createElement("strong");s.textContent=t+" : ";p.appendChild(s);p.appendChild(document.createTextNode(v));r.appendChild(p)}
+var h=document.createElement("h3");h.textContent="FICHE TECHNIQUE DE RÉPARATION";r.appendChild(h);
+ligne("Date",new Date().toLocaleString("fr-FR"));
+ligne("Appareil",appareilComplet);
+ligne("Panne",panne);
+ligne("Composant",piece);
+ligne("Observations",element("repairDescription").value.trim()||"Aucune");
+var total=0;
+for(var i=1;i<=6;i++){if(element("step"+i).checked)total++}
+ligne("Contrôles effectués",total+" sur 6");
+ligne("État technique",element("repairStatus").value);
+ligne("Résultat final",element("repairFinal").value.trim()||"Non renseigné");
+var p=document.createElement("p");p.className="warning";p.textContent="Compte rendu technique. Il ne constitue pas une preuve de test matériel automatique.";r.appendChild(p);
+r.style.display="block";
+};
+element("printRepair").onclick=function(){
+if(element("repairResult").style.display!=="block"){alert("Génère d'abord la fiche.");return}
+window.print();
+};
+
+outils.forEach(function(item){
+var b=creerBouton(item[0],item[1]);
+b.onclick=function(){
+if(!selectionValide())return;
+if(item[1]==="Diagnostic"){ouvrirDiagnostic();return}
+if(item[1]==="Android professionnel"){ouvrirAndroid();return}
+if(item[1]==="Diagnostic démarrage Android"){
+if(appareil!=="Android"){alert("Ce diagnostic est réservé aux appareils Android.");return}
+element("demarrageDevice").textContent="Appareil sélectionné : "+appareilComplet;
+element("resultatDemarrage").style.display="none";
+element("problemeDemarrage").value="";
+ouvrirPanneau("demarrageAndroid");return;
+}
+if(item[1]==="Réparation professionnelle"){ouvrirReparation();return}
+ouvrirPanneau("panel");
+element("panelTitle").textContent=item[0]+" "+item[1];
+element("panelText").textContent="Appareil : "+appareilComplet+". "+item[2]+" Utilise uniquement les procédures officielles et les outils adaptés.";
+};
+element("tools").appendChild(b);
+});
+
+element("closePanel").onclick=function(){element("panel").style.display="none"};
+document.querySelectorAll("[data-close]").forEach(function(b){
+b.onclick=function(){element(b.getAttribute("data-close")).style.display="none"};
+});
+</script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("NEW-TECH-WERA : mode hors connexion activé"))
+      .catch(error => console.error("Erreur Service Worker :", error));
+  });
+}
+</script> 
+</body>
+</html>

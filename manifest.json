@@ -1,0 +1,19 @@
+{
+  "name": "NEW-TECH-WERA",
+  "short_name": "NEW-TECH-WERA",
+  "description": "Application professionnelle de maintenance et diagnostic des appareils.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080e1c",
+  "theme_color": "#080e1c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
